@@ -66,6 +66,39 @@ EOF
 
 configure_ssl_and_vhost() {
     echo "Configuring VirtualHost and SSL..."
+    WEB_ROOT="/var/www/$DOMAIN"
+    mkdir -p "$WEB_ROOT"
+
+
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout /etc/ssl/private/apache-selfsigned.key \
+        -out /etc/ssl/certs/apache-selfsigned.crt \
+        -subj "/C=NG/L=Lagos/O=IT/CN=$DOMAIN"
+    
+    cat <<EOF > /etc/apache2/sites-available/$DOMAIN.conf
+<VirtualHost *:80>
+    ServerName $DOMAIN
+    Redirect permanent / https://$DOMAIN/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName $DOMAIN
+    DocumentRoot $WEB_ROOT
+    SSLEngine on
+    SSLCertificateFile /etc/ssl/certs/apache-selfsigned.crt
+    SSLCertificateKeyFile /etc/ssl/private/apache-selfsigned.key
+
+    <Directory $WEB_ROOT>
+        AllowOverride All
+    </Directory>
+</VirtualHost>
+EOF
+
+    a2enmod ssl rewrite
+    a2ensite $DOMAIN.conf
+    systemctl restart apache2
+
+    log_success "VirtualHost for $DOMAIN configured with self-signed SSL."
 }
 
 
