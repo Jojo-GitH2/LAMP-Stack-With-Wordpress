@@ -43,7 +43,7 @@ install_lamp() {
 
 
     echo "Configuring UFW firewall..."
-    ufw enable 
+    echo "y" | ufw enable 
     ufw allow 'Apache Full'
     log_success "LAMP stack installed successfully and Firewall configured."
 }
