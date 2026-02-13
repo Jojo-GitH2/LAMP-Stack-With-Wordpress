@@ -33,7 +33,7 @@ get_user_input() {
 install_lamp() {
     echo "Installing LAMP stack..."
     apt update
-    apt install -y apache2 mariadb-server php libapache2-mod-php php-mysql php-curl php-gd php-mbstring php-xml php-xmlrpc php-soap php-intl php-zip
+    apt install -y apache2 mariadb-server php libapache2-mod-php php-mysql php-curl php-gd php-mbstring php-xml php-xmlrpc php-soap php-intl php-zip curl
     
     
     systemctl enable apache2
@@ -102,12 +102,51 @@ EOF
 }
 
 
+install_wordpress() {
+    echo "Downloading and extracting WordPress..."
+    cd /tmp
+
+    if [ ! -f "latest.tar.gz" ] || ! gzip -t latest.tar.gz 2>/dev/null; then
+        echo "Valid WordPress archive not found. Downloading..."
+        rm -f latest.tar.gz # Remove it if it's corrupt
+        curl -L -O https://wordpress.org/latest.tar.gz
+    else
+        echo "Valid WordPress archive already exists. Skipping download."
+    fi
+    
+    if [ ! -d "/var/www/$DOMAIN" ] || [ -z "$(ls -A /var/www/$DOMAIN)" ]; then
+        echo "Deploying WordPress files to /var/www/$DOMAIN..."
+        mkdir -p /tmp/wordpress_extracted
+        tar xzf latest.tar.gz -C /tmp/wordpress_extracted --strip-components=1
+        
+        cp /tmp/wordpress_extracted/wp-config-sample.php /tmp/wordpress_extracted/wp-config.php
+        sed -i "s/database_name_here/$DB_NAME/" /tmp/wordpress_extracted/wp-config.php
+        sed -i "s/username_here/$DB_USER/" /tmp/wordpress_extracted/wp-config.php
+        sed -i "s/password_here/$DB_PASS/" /tmp/wordpress_extracted/wp-config.php
+        
+        mkdir -p "/var/www/$DOMAIN"
+        cp -a /tmp/wordpress_extracted/. "/var/www/$DOMAIN/"
+        
+        rm -rf /tmp/wordpress_extracted
+    else
+        echo "WordPress directory is not empty. Skipping file deployment."
+    fi
+    
+    echo "Setting permissions for $DOMAIN..."
+    chown -R www-data:www-data "/var/www/$DOMAIN"
+    find "/var/www/$DOMAIN/" -type d -exec chmod 750 {} \;
+    find "/var/www/$DOMAIN/" -type f -exec chmod 640 {} \;
+    
+    log_success "WordPress deployment and security hardening complete."
+}
+
+
 check_root
 get_user_input
 install_lamp
 setup_database
 configure_ssl_and_vhost
-# install_wordpress
+install_wordpress
 
 echo -e "\n${GREEN}==============================================${NC}"
 echo -e " WordPress Installation Complete!"
