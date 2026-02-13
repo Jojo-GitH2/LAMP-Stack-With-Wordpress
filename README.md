@@ -25,19 +25,19 @@ This project provides a robust Bash script to automate the deployment of a full 
 1. **Clone or create the script file:**
 
    ```bash
-   nano setup-wp.sh
+   nano setup-wordpress.sh
    ```
 
 2. **Paste the script content and make it executable:**
 
     ```bash
-    chmod +x setup-wp.sh
+    chmod +x setup-wordpress.sh
     ```
 
 3. **Run the script:**
 
     ```bash
-    sudo ./setup-wp.sh
+    sudo ./setup-wordpress.sh
     ```
 
 ---
@@ -77,7 +77,7 @@ If you are using NAT and cannot change the network type, you must map ports from
 
 - **Local DNS:** Add `127.0.0.1 jonah.local` to your Windows hosts file (`C:\Windows\System32\drivers\etc\hosts`).
 
-Access: Navigate to `https://jonah.local:8443`.
+- **Access:** Navigate to `https://jonah.local:8443`.
 
 ### Scenario D: Direct Local Access (VM Desktop)
 
@@ -103,7 +103,7 @@ The script applies the following permission model for the web root:
 
 ## Project Structure
 
-- `setup-wp.sh`: The main automation script.
+- `setup-wordpress.sh`: The main automation script.
 
 - `/var/log/wordpress_setup.log`: Log file for troubleshooting.
 
