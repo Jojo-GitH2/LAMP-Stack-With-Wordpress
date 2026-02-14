@@ -101,6 +101,17 @@ The script applies the following permission model for the web root:
 
 - **Files:** `640` (rw-r-----)
 
+## Demo
+
+<div>
+    <a href="https://www.loom.com/share/f182a79b3ee04b1d8dcfcf0db7504b12">
+      <p>Setting Up WordPress on a Linux Server 🚀 - Watch Video</p>
+    </a>
+    <a href="https://www.loom.com/share/f182a79b3ee04b1d8dcfcf0db7504b12">
+      <img style="max-width:300px;" alt="Setting Up WordPress on a Linux Server" src="https://cdn.loom.com/sessions/thumbnails/f182a79b3ee04b1d8dcfcf0db7504b12-a87b225b5b5f47f9-full-play.gif#t=0.1">
+    </a>
+  </div>
+
 ## Project Structure
 
 - `setup-wordpress.sh`: The main automation script.
